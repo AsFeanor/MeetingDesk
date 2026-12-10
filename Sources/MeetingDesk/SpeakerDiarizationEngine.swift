@@ -121,11 +121,13 @@ actor SpeakerDiarizationEngine {
         }
         if encoder == nil {
             callback?("Ses tanıma modeli hazırlanıyor…", nil)
-            try await ModelHub.download(.campPlus, to: cacheRoot) { status in
-                callback?("Ses tanıma modeli hazırlanıyor…", status.fractionCompleted)
+            let directory = cacheRoot.appendingPathComponent(Repo.campPlus.folderName, isDirectory: true)
+            if !CampPlusModels.modelsExist(at: directory) {
+                try await ModelHub.download(.campPlus, to: cacheRoot) { status in
+                    callback?("Ses tanıma modeli hazırlanıyor…", status.fractionCompleted)
+                }
             }
             try Task.checkCancellation()
-            let directory = cacheRoot.appendingPathComponent(Repo.campPlus.folderName, isDirectory: true)
             let fingerprint = try Self.modelFingerprint(in: directory)
             let models = try CampPlusModels.load(from: directory)
             try Task.checkCancellation()

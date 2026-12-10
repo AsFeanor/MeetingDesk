@@ -1,3 +1,4 @@
+import FluidAudio
 import Foundation
 
 extension AppStore {
@@ -30,15 +31,24 @@ extension AppStore {
     }
 
     func recognizeMeeting(_ id: UUID) async throws {
+        try await recognizeMeeting(id, analyzeTrack: speakerEngine.analyze(audioURL:source:))
+    }
+
+    func recognizeMeeting(_ id: UUID, analyzeTrack: (URL, SpeakerAudioSource) async throws -> SpeakerAnalysis) async throws {
         guard let original = meetings.first(where: { $0.id == id }), !original.segments.isEmpty else { return }
         let tracks = speakerAudioTracks(for: original)
         guard !tracks.isEmpty else { throw MeetingError.message("Konuşmacı tanıma için toplantının ses kaydı gerekiyor.") }
         let profiles = try voiceProfileStore.load()
         var allTurns: [SpeakerTurn] = [], samples: [SpeakerVoiceSample] = []
-        for track in tracks {
+        for (source, url) in tracks {
             try Task.checkCancellation()
-            let analysis = try await speakerEngine.analyze(audioURL: track.1, source: track.0)
-            allTurns += analysis.turns; samples += analysis.samples
+            do {
+                let analysis = try await analyzeTrack(url, source)
+                allTurns += analysis.turns
+                samples += analysis.samples
+            } catch OfflineDiarizationError.noSpeechDetected {
+                continue
+            }
         }
         try Task.checkCancellation()
         guard meetings.first(where: { $0.id == id }) == original else {

@@ -1,3 +1,4 @@
-# Toplantı 0.11.1
+# Toplantı 0.11.2
 
-- Toplantı’nın yeni simgesi artık Dock’ta, Finder’da ve uygulama değiştiricide kullanılıyor.
+- Mikrofon sessiz kaldığında Toplantı, sistem sesindeki konuşmacıları ayırmaya devam eder. Yalnızca mikrofonda konuşma varsa aynı işlem mikrofon kaydı için uygulanır.
+- Konuşmacı modelleri Mac’te hazırsa konuşmacıları internet bağlantısı olmadan da ayırabilirsin.
